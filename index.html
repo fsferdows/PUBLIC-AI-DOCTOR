@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Health-Hub | 2050</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <script type="importmap">
+      {
+        "imports": {
+          "react/": "https://aistudiocdn.com/react@^19.2.0/",
+          "react": "https://aistudiocdn.com/react@^19.2.0",
+          "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+          "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        --bg-dark-primary: #0a0f21;
+        --bg-dark-secondary: #1a2035;
+        --glass-bg: rgba(26, 32, 53, 0.5);
+        --glass-border: rgba(127, 172, 228, 0.3);
+        --glow-cyan: #00f6ff;
+        --glow-magenta: #ff00c1;
+        --text-primary: #e0e8ff;
+        --text-secondary: #a0b3d8;
+        --futuristic-border-glow: rgba(0, 246, 255, 0.7);
+        --futuristic-corner-color: var(--glow-cyan);
+      }
+      body {
+        background-color: var(--bg-dark-primary);
+        color: var(--text-primary);
+        font-family: 'Roboto', sans-serif;
+        overflow: hidden;
+      }
+      #root {
+        position: relative;
+        z-index: 1;
+      }
+      .font-orbitron {
+        font-family: 'Orbitron', sans-serif;
+      }
+      .animated-grid-background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        background-image: 
+          linear-gradient(rgba(127, 172, 228, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(127, 172, 228, 0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: moveGrid 20s linear infinite;
+      }
+      @keyframes moveGrid {
+        from { background-position: 0 0; }
+        to { background-position: 50px 50px; }
+      }
+      .glass-panel {
+        background: radial-gradient(circle at 100% 100%, rgba(0, 246, 255, 0.05), transparent 40%),
+                    radial-gradient(circle at 0% 0%, rgba(255, 0, 193, 0.05), transparent 40%),
+                    var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        position: relative;
+      }
+      .text-glow-cyan {
+        text-shadow: 0 0 8px var(--glow-cyan), 0 0 12px var(--glow-cyan);
+      }
+      .text-glow-magenta {
+        text-shadow: 0 0 8px var(--glow-magenta), 0 0 12px var(--glow-magenta);
+      }
+      .card-3d {
+        transform-style: preserve-3d;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+      }
+      .card-3d:hover {
+        transform: translateY(-10px) rotateX(5deg) scale(1.05);
+        box-shadow: 0px 25px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--glow-cyan);
+      }
+
+      .futuristic-frame::before,
+      .futuristic-frame::after {
+          content: '';
+          position: absolute;
+          width: 20px;
+          height: 20px;
+          border-style: solid;
+          border-color: var(--futuristic-corner-color);
+          transition: all 0.4s ease-in-out;
+          opacity: 0.7;
+      }
+      .futuristic-frame::before {
+          top: -1px;
+          left: -1px;
+          border-width: 2px 0 0 2px;
+      }
+      .futuristic-frame::after {
+          bottom: -1px;
+          right: -1px;
+          border-width: 0 2px 2px 0;
+      }
+      .futuristic-frame:hover::before,
+      .futuristic-frame:hover::after {
+          width: calc(100% + 2px);
+          height: calc(100% + 2px);
+          box-shadow: 0 0 15px var(--futuristic-corner-color);
+          opacity: 1;
+      }
+
+      /* Enhanced Inputs */
+      .input-futuristic, .select-futuristic {
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s ease;
+        caret-color: var(--glow-cyan);
+      }
+      .input-futuristic:focus, .select-futuristic:focus {
+          outline: none;
+          border-color: var(--futuristic-border-glow);
+          box-shadow: 0 0 15px var(--futuristic-border-glow);
+      }
+      .select-futuristic {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2300f6ff%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-13%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2013l128%20128c3.6%203.6%207.8%205.4%2013%205.4s9.4-1.8%2013-5.4l128-128c3.6-3.6%205.4-7.8%205.4-13%200-5-1.8-9.3-5.4-13z%22/%3E%3C/svg%3E');
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: .65em auto;
+        padding-right: 2.5rem;
+      }
+      .textarea-futuristic {
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s ease;
+        caret-color: var(--glow-cyan);
+      }
+      .textarea-futuristic:focus {
+        outline: none;
+        border-color: var(--futuristic-border-glow);
+        box-shadow: 0 0 15px var(--futuristic-border-glow);
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb {
+        background-color: var(--glass-border);
+        border-radius: 10px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--glow-cyan);
+        box-shadow: 0 0 10px var(--glow-cyan);
+      }
+
+      /* Futuristic Button NEW */
+      .btn-futuristic {
+        position: relative;
+        border: 1px solid var(--glass-border);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: transparent;
+        z-index: 1;
+        font-family: 'Orbitron', sans-serif;
+        color: var(--text-secondary);
+        padding: 0.75rem 1.5rem;
+      }
+      .btn-futuristic:after {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          top: 0; left: 0; right: 0; bottom: 0;
+          background: var(--glow-cyan);
+          transform: scaleX(0);
+          transform-origin: 0 50%;
+          transition: transform 0.4s ease-out;
+      }
+      .btn-futuristic:hover {
+          color: var(--bg-dark-primary);
+          border-color: var(--glow-cyan);
+          text-shadow: none;
+      }
+      .btn-futuristic:hover:after {
+          transform: scaleX(1);
+      }
+      .btn-futuristic:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-futuristic:disabled:hover:after {
+        transform: scaleX(0);
+      }
+      
+      /* Magic Sparkle Button */
+      .btn-magic-sparkle {
+        position: relative;
+        background: radial-gradient(circle at center, rgba(0, 246, 255, 0.2), transparent 70%);
+        border: 1px solid var(--glass-border);
+        border-radius: 50%;
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.4s ease-in-out;
+        transform-style: preserve-3d;
+        animation: pulse-glow 4s infinite cubic-bezier(0.4, 0, 0.6, 1), gentle-rotate 15s infinite linear;
+      }
+      .btn-magic-sparkle:hover {
+        transform: scale(1.1) rotateY(15deg);
+        animation-play-state: paused;
+        box-shadow: 0 0 25px var(--glow-cyan), 0 0 40px var(--glow-magenta);
+      }
+      .btn-magic-sparkle svg {
+        width: 28px;
+        height: 28px;
+        color: var(--glow-cyan);
+        transition: all 0.3s ease;
+        filter: drop-shadow(0 0 5px var(--glow-cyan));
+      }
+      .btn-magic-sparkle:hover svg {
+         filter: drop-shadow(0 0 10px var(--glow-cyan)) drop-shadow(0 0 15px #fff);
+         transform: scale(1.1);
+      }
+      @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 10px rgba(0, 246, 255, 0.5), 0 0 15px rgba(255, 0, 193, 0.3); transform: scale(1); }
+        50% { box-shadow: 0 0 20px rgba(0, 246, 255, 0.8), 0 0 30px rgba(255, 0, 193, 0.5); transform: scale(1.05); }
+      }
+      @keyframes gentle-rotate {
+        from { transform: rotateZ(0deg); }
+        to { transform: rotateZ(360deg); }
+      }
+
+      /* Custom Range Slider */
+      .range-futuristic {
+          -webkit-appearance: none; appearance: none;
+          width: 100%; height: 4px;
+          background: var(--glass-border);
+          outline: none;
+          border-radius: 2px;
+          transition: background 0.3s;
+      }
+      .range-futuristic:hover {
+        background: var(--futuristic-border-glow);
+      }
+      .range-futuristic::-webkit-slider-thumb {
+          -webkit-appearance: none; appearance: none;
+          width: 20px; height: 20px;
+          background: var(--glow-cyan);
+          cursor: pointer;
+          border-radius: 50%;
+          box-shadow: 0 0 10px var(--glow-cyan), 0 0 5px #fff;
+          transition: box-shadow 0.2s ease;
+      }
+      .range-futuristic::-moz-range-thumb {
+          width: 20px; height: 20px;
+          background: var(--glow-cyan);
+          cursor: pointer;
+          border-radius: 50%;
+          border: none;
+          box-shadow: 0 0 10px var(--glow-cyan), 0 0 5px #fff;
+      }
+      .range-futuristic:hover::-webkit-slider-thumb {
+          box-shadow: 0 0 20px var(--glow-cyan), 0 0 10px #fff;
+      }
+
+      /* AR/VR Viewport */
+      .ar-vr-viewport {
+        background: 
+            radial-gradient(ellipse at center, rgba(0, 246, 255, 0.1), transparent 70%),
+            repeating-linear-gradient(
+                0deg,
+                rgba(127, 172, 228, 0.05),
+                rgba(127, 172, 228, 0.05) 1px,
+                transparent 1px,
+                transparent 20px
+            );
+        position: relative;
+        overflow: hidden;
+      }
+      .ar-vr-viewport .hologram-path {
+          animation: hologram-path-anim 6s infinite ease-in-out;
+          stroke-dasharray: 500;
+          stroke-dashoffset: 500;
+      }
+      .ar-vr-viewport .hologram-core {
+          animation: hologram-float 4s infinite ease-in-out;
+      }
+      @keyframes hologram-path-anim {
+          50% {
+              stroke-dashoffset: 0;
+          }
+          100% {
+              stroke-dashoffset: -500;
+          }
+      }
+      @keyframes hologram-float {
+          0%, 100% { transform: translateY(0px) scale(1); opacity: 0.8; }
+          50% { transform: translateY(-5px) scale(1.05); opacity: 1; }
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="animated-grid-background"></div>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
